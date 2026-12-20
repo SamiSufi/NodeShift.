@@ -15,27 +15,27 @@ COLS=["label","rate_bpd","reservoir_bar","pwf_bar","whp_bar"]
 st.set_page_config(page_title="NodeShift | Production Diagnostics",page_icon="◈",layout="wide",initial_sidebar_state="collapsed")
 st.markdown("""<style>
 .block-container{max-width:1440px;padding-top:3.7rem;padding-bottom:2rem}
-[data-testid="stMetric"]{background:linear-gradient(140deg,#16283a,#111e2c);border:1px solid #2c4154;border-radius:13px;padding:15px 16px}
-[data-testid="stMetricLabel"]{color:#a8bdce}
+[data-testid="stMetric"]{background:linear-gradient(140deg,#ffffff,#f7faff);border:1px solid #dce4ed;border-radius:13px;padding:15px 16px}
+[data-testid="stMetricLabel"]{color:#54667a}
 [data-testid="stMetricValue"]{font-variant-numeric:tabular-nums}
-[data-testid="stPlotlyChart"]{border:1px solid #273d50;border-radius:11px;overflow:hidden}
-.nsheader{display:flex;align-items:center;gap:14px;margin-bottom:13px}
-.nslogo{display:grid;place-items:center;background:#153d4b;border:1px solid #317b89;border-radius:13px;width:46px;height:46px;color:#46d8e7;font-size:27px}
+[data-testid="stPlotlyChart"]{border:1px solid #dce4ed;border-radius:11px;overflow:hidden}
+.nsheader{display:flex;align-items:center;gap:14px;margin-bottom:0}
+.nslogo{display:grid;place-items:center;background:#e1edff;border:1px solid #bdd3fa;border-radius:13px;width:40px;height:40px;color:#145aca;font-size:27px}
 .nstitle{font-size:27px;font-weight:750;letter-spacing:-.8px;line-height:1.1}
-.nssub{font-size:12px;letter-spacing:.04em;color:#8fa9bf;margin-top:5px}
+.nssub{font-size:12px;letter-spacing:.04em;color:#52647a;margin-top:5px}
 .hero{padding:18px 0 10px;font-size:24px;font-weight:750;letter-spacing:-1px;line-height:1.17}
 .stTabs [role="tab"]{font-weight:600;padding:11px 18px}
 
-[data-testid="stRadio"] [role="radiogroup"]{gap:5px;padding:5px;background:#101f2d;border-radius:12px;width:fit-content}
+[data-testid="stRadio"] [role="radiogroup"]{gap:5px;padding:5px;background:#eaf0f7;border-radius:12px;width:fit-content}
 [data-testid="stRadio"] [role="radiogroup"] label{padding:8px 15px;margin:0;border-radius:8px}
-[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked){background:#204450;color:#78f3de}
+[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked){background:#ffffff;color:#145aca}
 [data-testid="stRadio"] [role="radiogroup"] label>div:first-child{position:absolute;opacity:0}
-[data-testid="stRadio"] label:focus-within{outline:1px solid #54e3cf}
+[data-testid="stRadio"] label:focus-within{outline:1px solid #145aca}
 </style>""",unsafe_allow_html=True)
 st.markdown("""<div class="nsheader"><div class="nslogo">◈</div><div><div class="nstitle">NodeShift</div><div class="nssub">Production engineering &nbsp; / &nbsp; Nodal analysis</div></div></div>""",unsafe_allow_html=True)
 
 def plot(fig,key):
-    st.plotly_chart(fig,width="stretch",key=key,config={"displaylogo":False,"scrollZoom":False,"modeBarButtonsToRemove":["lasso2d","select2d"]})
+    st.plotly_chart(fig,theme=None,width="stretch",key=key,config={"displaylogo":False,"scrollZoom":False,"modeBarButtonsToRemove":["lasso2d","select2d"]})
 
 @st.cache_data
 def demo_data():
@@ -89,7 +89,7 @@ def diagnostics(base,current,key):
     xs=[current.pi*(.5+i/20) for i in range(21)]
     ys=[current.wellhead_bar*(.5+i/20) for i in range(21)]
     z=[[solve(replace(current,pi=x,wellhead_bar=y)).rate for x in xs] for y in ys]
-    fig=go.Figure(go.Heatmap(x=xs,y=ys,z=z,colorscale=["#162438","#22678b","#32b6af","#c7f4be"],colorbar=dict(title="bbl/d"),hovertemplate="PI %{x:.2f}<br>WHP %{y:.2f} bar<br>%{z:,.0f} bbl/d<extra></extra>"))
+    fig=go.Figure(go.Heatmap(x=xs,y=ys,z=z,colorscale=["#eff6ff","#a2d9ee","#398cc5","#194298"],colorbar=dict(title="bbl/d"),hovertemplate="PI %{x:.2f}<br>WHP %{y:.2f} bar<br>%{z:,.0f} bbl/d<extra></extra>"))
     fig.add_scatter(x=[current.pi],y=[current.wellhead_bar],mode="markers",marker=dict(size=13,color="white",line=dict(color="#102536",width=3)),showlegend=False)
     fig.update_xaxes(title="PI (bbl/d/bar)")
     fig.update_yaxes(title="Wellhead pressure (bar abs)")
@@ -115,23 +115,41 @@ def diagnostics(base,current,key):
 
 mode=st.radio("Workspace",["Overview","Well tests","Scenario lab","Pressure traverse","Methods"],horizontal=True,label_visibility="collapsed",key="workspace")
 
-with st.expander("Well and fluid assumptions",expanded=False):
+if mode=="Overview":
+    inputs,view=st.columns([1,3.35],gap="medium")
+    with inputs,st.container(border=True):
+        st.subheader("Well inputs")
+        def reset_well():
+            for k,v in defaults.items():
+                st.session_state[k]=v
+        defaults=dict(ns_pr=320,ns_wh=30,ns_pi=18.0,ns_k=1.3,ns_depth=2000,ns_rho=850)
+        for k,v in defaults.items():
+            st.session_state.setdefault(k,v)
+        pr=st.slider("Reservoir pressure · bar abs",50,800,key="ns_pr")
+        wh=st.slider("Wellhead pressure · bar abs",1,250,key="ns_wh")
+        pi=st.slider("Productivity · bbl/d/bar",0.5,80.0,step=0.5,key="ns_pi")
+        k=st.slider("Resistance · bar/(kbpd)²",0.0,30.0,step=0.1,key="ns_k")
+        tvd=st.slider("Vertical depth · m",100,5500,step=50,key="ns_depth")
+        density=st.slider("Density · kg/m³",500,1250,step=5,key="ns_rho")
+        st.button("Reset well",on_click=reset_well,width="stretch")
+    with view:
+        base=State(pr,pi,wh,k,head(tvd,density))
+        if not solve(base).flowing:
+            st.warning(f"No positive flowing rate. Reservoir pressure must exceed {wh+base.head_bar:.1f} bar abs for this model. Adjust the inputs or reset the well.")
+            st.stop()
+        components.html(studio(base),height=660,scrolling=True)
+        st.caption("Synthetic liquid well · The moving dots illustrate relative rate. Each frame solves a steady-state case. Dashed lines show the reference well.")
+        st.download_button("Download sweep CSV",pd.DataFrame(frames(base),columns=["rate_bpd","pwf_A_bar","pwf_B_bar","PI_A","K_B"]).assign(loss_pct=lambda d:d.index/2).to_csv(index=False),"matched_points.csv","text/csv")
+    st.stop()
+
+with st.expander("Well and fluid assumptions",expanded=True):
     x,y=st.columns(2)
     tvd=x.number_input("True vertical depth (m)",min_value=10.0,max_value=10000.0,value=2000.0,step=50.0)
     density=y.number_input("In-situ liquid density (kg/m³)",min_value=100.0,max_value=2000.0,value=850.0,step=10.0)
     st.caption("One common TVD and density for baseline and observed conditions. Use consistent absolute pressure and in-situ liquid rate.")
 h=head(tvd,density)
 
-if mode=="Overview":
-    base=State(320,18,30,1.3,h)
-    if not solve(base).flowing:
-        st.error("Hydrostatic head and WHP exceed the available pressure. Review the well assumptions.")
-        st.stop()
-    components.html(studio(base),height=610,scrolling=True)
-    st.caption("Synthetic well · Pr 320 bar abs · WHP 30 bar abs · Dashed curves show baseline inflow and outflow. The slider controls rate loss from 0 to 60%.")
-    st.download_button("Export all 121 matched points",pd.DataFrame(frames(base),columns=["rate_bpd","pwf_A_bar","pwf_B_bar","PI_A","K_B"]).assign(loss_pct=lambda d:d.index/2).to_csv(index=False),"matched_points.csv","text/csv")
-
-elif mode=="Pressure traverse":
+if mode=="Pressure traverse":
     st.markdown("<div class='hero'>Same rate. Different pressure response.</div>",unsafe_allow_html=True)
     base=State(320,18,30,1.3,h)
     if not solve(base).flowing:
@@ -202,4 +220,4 @@ else:
     st.markdown("[Nodal analysis background — SLB Oilfield Review](https://www.slb.com/resource-library/oilfield-review/defining-series/defining-integrated-asset-modeling)")
     st.markdown("[Friction pressure loss background — Darcy-Weisbach](https://www.engineeringtoolbox.com/minor-pressure-loss-ducts-pipes-d_624.html)")
 st.divider()
-st.caption("NodeShift v0.2 · Single-phase screening prototype · No operational use without independent calibration and engineering validation")
+st.caption("NodeShift v0.3 · Single-phase screening prototype · No operational use without independent calibration and engineering validation")
