@@ -8,8 +8,14 @@ class AppSmokeTests(unittest.TestCase):
         app=Path(__file__).resolve().parents[1]/"app.py"
         at=AppTest.from_file(str(app),default_timeout=30).run()
         self.assertFalse(at.exception)
-        for workspace in ("Presentation replay","Field-data diagnostics","Scenario lab","Method & validation","Matched-loss demo"):
+        for workspace in ("Pressure traverse","Well tests","Scenario lab","Methods","Overview"):
             at.radio[0].set_value(workspace).run()
             self.assertFalse(at.exception,workspace)
-        at.radio[1].set_value("B · Outflow restriction").run()
-        self.assertFalse(at.exception)
+        from nodeshift.studio import frames
+        from nodeshift.engine import State, head
+        data=frames(State(320,18,30,1.3,head(2000,850)))
+        self.assertEqual(len(data),121)
+        for i,(q,a,b,j,k) in enumerate(data):
+            self.assertAlmostEqual(q,data[0][0]*(1-i/200))
+            self.assertAlmostEqual(a,320-q/j)
+            self.assertAlmostEqual(b,30+head(2000,850)+k*(q/1000)**2)

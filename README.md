@@ -4,6 +4,8 @@ A Streamlit research prototype for **steady-state production-loss diagnosis**. I
 
 ## What it does
 
+The Overview replays 121 matched operating points and exports their pressure signatures. Well tests and Scenario lab include a 441-case PI/WHP sweep and independent one-factor restoration comparisons. The Pressure traverse tab retains the paired depth animation.
+
 - **Matched-loss demo:** construct two distinct changes at the exact same rate decline (apparent PI reduction vs effective outflow resistance increase).
 - **Presentation replay:** play or scrub a 31-frame paired nodal operating-point and pressure-traverse animation. A sequence of steady-state states, not a transient simulator.
 - **Field-data diagnostics:** upload stabilized well test observations in CSV, estimate apparent PI and effective resistance, validate pressure consistency, and inspect signed modeled rate contributions.
@@ -82,6 +84,7 @@ Sixteen deterministic tests cover units, analytic balance, calibration, no-posit
 ```
 app.py                 Streamlit interface
 nodeshift/engine.py     Physics, calibration & attribution
+nodeshift/studio.py     Synchronized overview replay
 nodeshift/charts.py     Nodal, waterfall & animated figures
 data/demo_wells.csv     Synthetic well observations
 tests/test_engine.py    Deterministic unit checks
@@ -90,4 +93,4 @@ tests/test_engine.py    Deterministic unit checks
 requirements.txt       Pinned dependencies
 ```
 
-Version 0.1. Source is supplied for the user's portfolio; choose a license before publishing if you want others to reuse the code.
+Version 0.2. Source is supplied for the user's portfolio; choose a license before publishing if you want others to reuse the code.
