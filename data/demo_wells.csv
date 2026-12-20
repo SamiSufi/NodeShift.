@@ -1,0 +1,5 @@
+label,rate_bpd,reservoir_bar,pwf_bar,whp_bar
+Baseline,2114.537417,320,202.525699,30
+A - Lower productivity,1585.903063,320,199.982665,30
+B - Higher outflow resistance,1585.903063,320,231.894274,30
+C - Combined change,1406.538301,304,210.23078,36
